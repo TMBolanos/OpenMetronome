@@ -19,3 +19,13 @@ legend{font-weight:700;padding-right:.5rem}
 fieldset label{display:flex;justify-content:space-between;align-items:center;margin:.4rem 0}
 fieldset input[type=number]{width:6rem}
 :focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+#nota{font-size:3.5rem;font-weight:800;text-align:center}
+#detalle{text-align:center;margin:.5rem 0}
+#gauge{display:block;width:100%}
+.marcas line{stroke:var(--linea);stroke-width:2}
+#gauge circle,#gauge text{fill:var(--texto);font-size:1.4rem}
+#aguja{stroke:var(--acento);stroke-width:4;stroke-linecap:round;transform-origin:120px 120px;transition:transform .12s linear}
+#gauge.ok #aguja{stroke:#1f9d55}
+#gauge.ok + #nota{color:#1f9d55}
+#tonos button{padding:.5rem .1rem}
+@media (prefers-reduced-motion:reduce){#aguja{transition:none}}
