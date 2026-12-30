@@ -1,120 +1,63 @@
-const $ = id => document.getElementById(id);
-const limitar = (v, min, max) => Math.min(max, Math.max(min, Math.round(v) || min));
-const campos = ['bpm','tiempos','sub','acento','auto','paso','cada','meta'];
-let ctx, salida, timer, sonando = false, siguiente, pulso, compas, cola = [], taps = [];
-
-function guardar() {
-  const datos = {};
-  campos.forEach(id => datos[id] = $(id).type === 'checkbox' ? $(id).checked : $(id).value);
-  try { localStorage.setItem('metronomo', JSON.stringify(datos)); } catch {}
-}
-function cargar() {
-  try {
-    const datos = JSON.parse(localStorage.getItem('metronomo')) || {};
-    campos.forEach(id => {
-      if (!(id in datos)) return;
-      $(id)[$(id).type === 'checkbox' ? 'checked' : 'value'] = datos[id];
-    });
-  } catch {}
-}
-function ponerBpm(v) {
-  const n = limitar(v, 30, 300);
-  $('bpm').value = $('slider').value = n;
-  guardar();
-}
-function pintarPuntos() {
-  $('puntos').innerHTML = '<i></i>'.repeat(+$('tiempos').value);
-}
-function clic(t, frecuencia, volumen) {
-  const osc = ctx.createOscillator(), g = ctx.createGain();
-  osc.frequency.value = frecuencia;
-  g.gain.setValueAtTime(volumen, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
-  osc.connect(g).connect(salida);
-  osc.start(t);
-  osc.stop(t + 0.035);
-}
-function programar() {
-  clearTimeout(timer);
-  if (!sonando) return;
-  const margen = document.hidden ? 1.5 : 0.1;
-  while (siguiente < ctx.currentTime + margen) {
-    const tiempos = +$('tiempos').value, sub = +$('sub').value;
-    const tick = pulso % sub, tiempo = Math.floor(pulso / sub) % tiempos;
-    if (pulso === 0 && compas > 0 && $('auto').checked && compas % limitar($('cada').value, 1, 64) === 0) {
-      const actual = +$('bpm').value, meta = limitar($('meta').value, 30, 300);
-      if (actual < meta) ponerBpm(Math.min(meta, actual + limitar($('paso').value, 1, 20)));
-    }
-    const fuerte = tick === 0 && tiempo === 0 && $('acento').checked;
-    clic(siguiente, fuerte ? 1600 : tick === 0 ? 1100 : 750, tick === 0 ? 0.7 : 0.25);
-    if (tick === 0) cola.push({ t: siguiente, tiempo });
-    siguiente += 60 / limitar($('bpm').value, 30, 300) / sub;
-    if (++pulso >= tiempos * sub) { pulso = 0; compas++; }
-  }
-  timer = setTimeout(programar, 25);
-}
-function dibujar() {
-  if (!sonando) return;
-  while (cola.length && cola[0].t <= ctx.currentTime) {
-    const { tiempo } = cola.shift();
-    [...$('puntos').children].forEach((p, i) => p.classList.toggle('on', i === tiempo));
-  }
-  requestAnimationFrame(dibujar);
-}
-async function alternar() {
-  sonando = !sonando;
-  $('play').textContent = sonando ? 'Detener' : 'Iniciar';
-  if (!sonando) {
-    clearTimeout(timer);
-    salida.disconnect();
-    cola = [];
-    pintarPuntos();
-    return;
-  }
-  ctx = ctx || new AudioContext();
-  await ctx.resume();
-  if (!sonando) return;
-  salida = ctx.createGain();
-  salida.connect(ctx.destination);
-  pulso = compas = 0;
-  siguiente = ctx.currentTime + 0.05;
-  programar();
-  dibujar();
-}
-function marcar() {
-  const ahora = performance.now();
-  if (ahora - taps[taps.length - 1] > 2000) taps = [];
-  taps = [...taps, ahora].slice(-5);
-  if (taps.length > 1) ponerBpm(60000 / ((ahora - taps[0]) / (taps.length - 1)));
-}
-
-cargar();
-pintarPuntos();
-ponerBpm($('bpm').value);
-$('play').onclick = alternar;
-$('tap').onclick = marcar;
-$('slider').oninput = e => ponerBpm(e.target.value);
-$('bpm').onchange = e => ponerBpm(e.target.value);
-document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => ponerBpm(+$('bpm').value + +b.dataset.d));
-campos.slice(1).forEach(id => $(id).addEventListener('change', guardar));
-$('tiempos').addEventListener('change', () => { pintarPuntos(); pulso = 0; });
-document.addEventListener('visibilitychange', programar);
-document.addEventListener('keydown', e => {
-  if (e.code !== 'Space' || e.target.matches('input, select, button')) return;
-  e.preventDefault();
-  if (!e.repeat) alternar();
-});
-
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-
-// Paleta de colores
-function ponerTema(tema) {
-  document.documentElement.dataset.tema = tema;
-  document.querySelector('meta[name="theme-color"]').content =
-    getComputedStyle(document.documentElement).getPropertyValue('--fondo').trim();
-  try { localStorage.setItem('tema', tema); } catch {}
-}
-try { $('tema').value = localStorage.getItem('tema') || ''; } catch {}
-if ($('tema').selectedIndex < 0) $('tema').value = '';
-ponerTema($('tema').value);
-$('tema').onchange = e => ponerTema(e.target.value);
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metrónomo de práctica</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#14232e">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Metrónomo de práctica</h1>
+    <select id="tema" aria-label="Paleta de colores"><option value="">Automática</option><option value="claro">Claro</option><option value="escenario">Escenario</option><option value="sunburst">Sunburst</option><option value="oceano">Océano</option><option value="surf">Surf</option></select>
+  </header>
+  <div class="panel">
+  <div id="puntos" aria-hidden="true"></div>
+  <label class="tempo"><input id="bpm" type="number" min="30" max="300" value="60" inputmode="numeric"><span>BPM</span></label>
+  <input id="slider" type="range" min="30" max="300" value="60" aria-label="Tempo">
+  <div class="fila">
+    <button data-d="-8">−8</button><button data-d="-1">−1</button>
+    <button data-d="1">+1</button><button data-d="4">+4</button>
+  </div>
+  <div class="fila">
+    <button id="play">Iniciar</button>
+    <button id="tap">Marcar tempo</button>
+  </div>
+  </div>
+  <fieldset>
+    <legend>Compás</legend>
+    <label>Tiempos <select id="tiempos"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></label>
+    <label>Notas por clic <select id="sub"><option value="1">Negras (1)</option><option value="2">Corcheas (2)</option><option value="3">Tresillos (3)</option><option value="4" selected>Semicorcheas (4)</option><option value="6">Seisillos (6)</option><option value="8">Fusas (8)</option></select></label>
+    <label>Acentuar el primer tiempo <input id="acento" type="checkbox" checked></label>
+  </fieldset>
+  <fieldset>
+    <legend>Subida automática</legend>
+    <label>Activar <input id="auto" type="checkbox"></label>
+    <label>Subir (BPM) <input id="paso" type="number" min="1" max="20" value="4"></label>
+    <label>Cada (compases) <input id="cada" type="number" min="1" max="64" value="8"></label>
+    <label>Hasta (BPM) <input id="meta" type="number" min="30" max="300" value="120"></label>
+  </fieldset>
+  <fieldset>
+    <legend>Afinador</legend>
+    <label>Afinación <select id="afinacion"></select></label>
+    <svg id="gauge" viewBox="0 0 240 135" aria-hidden="true">
+      <g class="marcas"><line x1="120" y1="18" x2="120" y2="34" transform="rotate(-70.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(-56.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(-42.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(-28.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(-14.0 120 120)"/><line x1="120" y1="18" x2="120" y2="34" transform="rotate(0.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(14.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(28.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(42.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(56.0 120 120)"/><line x1="120" y1="18" x2="120" y2="34" transform="rotate(70.0 120 120)"/></g>
+      <line id="aguja" x1="120" y1="120" x2="120" y2="28"/>
+      <circle cx="120" cy="120" r="7"/>
+      <text x="14" y="112">♭</text><text x="214" y="112">♯</text>
+    </svg>
+    <div id="nota"></div>
+    <p id="detalle" aria-live="polite"></p>
+    <div class="fila"><button id="mic">Activar micrófono</button></div>
+    <div class="fila" id="tonos"></div>
+  </fieldset>
+  <p>Barra espaciadora: iniciar o detener.</p>
+</main>
+<script src="app.js"></script>
+<script src="afinador.js"></script>
+</body>
+</html>
