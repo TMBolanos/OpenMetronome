@@ -36,8 +36,17 @@
     <label>Cada (compases) <input id="cada" type="number" min="1" max="64" value="8"></label>
     <label>Hasta (BPM) <input id="meta" type="number" min="30" max="300" value="120"></label>
   </fieldset>
+  <fieldset>
+    <legend>Afinador</legend>
+    <div id="nota"></div>
+    <div id="medidor"><i id="aguja"></i></div>
+    <p id="detalle" aria-live="polite"></p>
+    <div class="fila"><button id="mic">Activar micrófono</button></div>
+    <div class="fila" id="tonos"></div>
+  </fieldset>
   <p>Barra espaciadora: iniciar o detener.</p>
 </main>
 <script src="app.js"></script>
+<script src="afinador.js"></script>
 </body>
 </html>
