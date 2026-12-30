@@ -1,5 +1,5 @@
-const CACHE = 'metronomo-v1';
-const ARCHIVOS = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'metronomo-v2';
+const ARCHIVOS = ['./', 'index.html', 'style.css', 'app.js', 'afinador.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
