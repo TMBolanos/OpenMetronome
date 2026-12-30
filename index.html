@@ -38,8 +38,14 @@
   </fieldset>
   <fieldset>
     <legend>Afinador</legend>
+    <label>Afinación <select id="afinacion"></select></label>
+    <svg id="gauge" viewBox="0 0 240 135" aria-hidden="true">
+      <g class="marcas"><line x1="120" y1="18" x2="120" y2="34" transform="rotate(-70.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(-56.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(-42.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(-28.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(-14.0 120 120)"/><line x1="120" y1="18" x2="120" y2="34" transform="rotate(0.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(14.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(28.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(42.0 120 120)"/><line x1="120" y1="18" x2="120" y2="27" transform="rotate(56.0 120 120)"/><line x1="120" y1="18" x2="120" y2="34" transform="rotate(70.0 120 120)"/></g>
+      <line id="aguja" x1="120" y1="120" x2="120" y2="28"/>
+      <circle cx="120" cy="120" r="7"/>
+      <text x="14" y="112">♭</text><text x="214" y="112">♯</text>
+    </svg>
     <div id="nota"></div>
-    <div id="medidor"><i id="aguja"></i></div>
     <p id="detalle" aria-live="polite"></p>
     <div class="fila"><button id="mic">Activar micrófono</button></div>
     <div class="fila" id="tonos"></div>
