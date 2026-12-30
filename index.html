@@ -11,7 +11,11 @@
 </head>
 <body>
 <main>
-  <h1>Metrónomo de práctica</h1>
+  <header>
+    <h1>Metrónomo de práctica</h1>
+    <select id="tema" aria-label="Paleta de colores"><option value="">Automática</option><option value="claro">Claro</option><option value="escenario">Escenario</option><option value="sunburst">Sunburst</option><option value="oceano">Océano</option><option value="surf">Surf</option></select>
+  </header>
+  <div class="panel">
   <div id="puntos" aria-hidden="true"></div>
   <label class="tempo"><input id="bpm" type="number" min="30" max="300" value="60" inputmode="numeric"><span>BPM</span></label>
   <input id="slider" type="range" min="30" max="300" value="60" aria-label="Tempo">
@@ -22,6 +26,7 @@
   <div class="fila">
     <button id="play">Iniciar</button>
     <button id="tap">Marcar tempo</button>
+  </div>
   </div>
   <fieldset>
     <legend>Compás</legend>
