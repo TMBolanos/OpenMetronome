@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const limitar = (v, min, max) => Math.min(max, Math.max(min, Math.round(v) || min));
 const campos = ['bpm','tiempos','sub','auto','paso','cada','meta'];
-let ctx, salida, timer, sonando = false, siguiente, pulso, compas, cola = [], taps = [], acentos = [0];
+let ctx, salida, timer, sonando = false, siguiente, pulso, compas, cola = [], taps = [], acentos = [0], acentosNota = [];
 
 function guardar() {
   const datos = {};
@@ -22,18 +22,25 @@ function ponerBpm(v) {
   $('bpm').value = $('slider').value = n;
   guardar();
 }
-function pintarAcentos() {
-  $('acentos').replaceChildren(...Array.from({ length: +$('tiempos').value }, (_, i) => {
+function filaAcentos(id, total, lista, clave) {
+  $(id).replaceChildren(...Array.from({ length: total }, (_, i) => {
     const b = document.createElement('button');
     b.textContent = i + 1;
-    b.setAttribute('aria-pressed', acentos.includes(i));
+    b.setAttribute('aria-pressed', lista.includes(i));
     b.onclick = () => {
-      acentos = acentos.includes(i) ? acentos.filter(a => a !== i) : [...acentos, i];
-      b.setAttribute('aria-pressed', acentos.includes(i));
-      try { localStorage.setItem('acentos', JSON.stringify(acentos)); } catch {}
+      const n = lista.indexOf(i);
+      if (n < 0) lista.push(i); else lista.splice(n, 1);
+      b.setAttribute('aria-pressed', n < 0);
+      try { localStorage.setItem(clave, JSON.stringify(lista)); } catch {}
     };
     return b;
   }));
+}
+function pintarAcentos() {
+  const sub = +$('sub').value;
+  filaAcentos('acentos', +$('tiempos').value, acentos, 'acentos');
+  filaAcentos('acentos-nota', sub, acentosNota, 'acentosNota');
+  $('bloque-notas').hidden = sub === 1;
 }
 function pintarPuntos() {
   $('puntos').innerHTML = '<i></i>'.repeat(+$('tiempos').value);
@@ -59,7 +66,8 @@ function programar() {
       if (actual < meta) ponerBpm(Math.min(meta, actual + limitar($('paso').value, 1, 20)));
     }
     const fuerte = tick === 0 && acentos.includes(tiempo);
-    clic(siguiente, fuerte ? 1600 : tick === 0 ? 1100 : 750, tick === 0 ? 0.7 : 0.25);
+    const nota = sub > 1 && acentosNota.includes(tick);
+    clic(siguiente, fuerte ? 1600 : nota ? 1350 : tick === 0 ? 1100 : 750, fuerte || nota ? 0.9 : tick === 0 ? 0.5 : 0.2);
     if (tick === 0) cola.push({ t: siguiente, tiempo });
     siguiente += 60 / limitar($('bpm').value, 30, 300) / sub;
     if (++pulso >= tiempos * sub) { pulso = 0; compas++; }
@@ -105,6 +113,8 @@ cargar();
 try {
   const previos = JSON.parse(localStorage.getItem('acentos'));
   if (Array.isArray(previos)) acentos = previos;
+  const notas = JSON.parse(localStorage.getItem('acentosNota'));
+  if (Array.isArray(notas)) acentosNota = notas;
 } catch {}
 pintarAcentos();
 pintarPuntos();
@@ -114,6 +124,7 @@ $('tap').onclick = marcar;
 $('slider').oninput = e => ponerBpm(e.target.value);
 $('bpm').onchange = e => ponerBpm(e.target.value);
 document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => ponerBpm(+$('bpm').value + +b.dataset.d));
+$('sub').addEventListener('change', () => { pintarAcentos(); pulso = 0; });
 campos.slice(1).forEach(id => $(id).addEventListener('change', guardar));
 $('tiempos').addEventListener('change', () => { pintarPuntos(); pintarAcentos(); pulso = 0; });
 document.addEventListener('visibilitychange', programar);
