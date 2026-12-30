@@ -41,3 +41,5 @@ fieldset input[type=number]{width:6rem}
 main>p{text-align:center;font-size:.9rem}
 :focus-visible{outline:3px solid var(--acento);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#aguja{transition:none}}
+#acentos{margin-top:0}
+#acentos button[aria-pressed=true]{background:var(--acento);border-color:var(--acento);color:var(--sobre);font-weight:700}
