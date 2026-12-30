@@ -104,3 +104,5 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   if (!e.repeat) alternar();
 });
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
