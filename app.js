@@ -106,3 +106,15 @@ document.addEventListener('keydown', e => {
 });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+// Paleta de colores
+function ponerTema(tema) {
+  document.documentElement.dataset.tema = tema;
+  document.querySelector('meta[name="theme-color"]').content =
+    getComputedStyle(document.documentElement).getPropertyValue('--fondo').trim();
+  try { localStorage.setItem('tema', tema); } catch {}
+}
+try { $('tema').value = localStorage.getItem('tema') || ''; } catch {}
+if ($('tema').selectedIndex < 0) $('tema').value = '';
+ponerTema($('tema').value);
+$('tema').onchange = e => ponerTema(e.target.value);
