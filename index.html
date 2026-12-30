@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metrónomo de práctica</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Metrónomo de práctica</h1>
+  <div id="puntos" aria-hidden="true"></div>
+  <label class="tempo"><input id="bpm" type="number" min="30" max="300" value="60" inputmode="numeric"><span>BPM</span></label>
+  <input id="slider" type="range" min="30" max="300" value="60" aria-label="Tempo">
+  <div class="fila">
+    <button data-d="-8">−8</button><button data-d="-1">−1</button>
+    <button data-d="1">+1</button><button data-d="4">+4</button>
+  </div>
+  <div class="fila">
+    <button id="play">Iniciar</button>
+    <button id="tap">Marcar tempo</button>
+  </div>
+  <fieldset>
+    <legend>Compás</legend>
+    <label>Tiempos <select id="tiempos"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></label>
+    <label>Notas por clic <select id="sub"><option value="1">Negras (1)</option><option value="2">Corcheas (2)</option><option value="3">Tresillos (3)</option><option value="4" selected>Semicorcheas (4)</option><option value="6">Seisillos (6)</option><option value="8">Fusas (8)</option></select></label>
+    <label>Acentuar el primer tiempo <input id="acento" type="checkbox" checked></label>
+  </fieldset>
+  <fieldset>
+    <legend>Subida automática</legend>
+    <label>Activar <input id="auto" type="checkbox"></label>
+    <label>Subir (BPM) <input id="paso" type="number" min="1" max="20" value="4"></label>
+    <label>Cada (compases) <input id="cada" type="number" min="1" max="64" value="8"></label>
+    <label>Hasta (BPM) <input id="meta" type="number" min="30" max="300" value="120"></label>
+  </fieldset>
+  <p>Barra espaciadora: iniciar o detener.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
