@@ -1,0 +1,21 @@
+:root{color-scheme:light;--fondo:#e9edf0;--texto:#14232e;--panel:#fff;--linea:#9aabb8;--acento:#b3261e}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--fondo:#14232e;--texto:#eef3f6;--panel:#1f3442;--linea:#557083;--acento:#ff8a72}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 system-ui,sans-serif}
+main{max-width:26rem;margin:auto;padding:1.5rem 1rem}
+h1{font-size:1.1rem;margin:0}
+#puntos{display:flex;gap:.5rem;margin:1.5rem 0}
+#puntos i{flex:1;height:1rem;background:var(--linea);border-radius:2px}
+#puntos i.on{background:var(--acento)}
+.tempo{display:flex;align-items:baseline;justify-content:center;gap:.5rem}
+#bpm{width:3.2ch;font-size:6rem;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;border:0;background:none;color:inherit;appearance:textfield}
+#slider{width:100%;accent-color:var(--acento)}
+.fila{display:flex;gap:.5rem;margin:.75rem 0}
+button,select,input[type=number]{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--linea);border-radius:6px;padding:.4rem}
+.fila button{flex:1;padding:.75rem;cursor:pointer}
+#play{background:var(--texto);color:var(--fondo);font-weight:700}
+fieldset{border:0;border-top:1px solid var(--linea);margin:1rem 0 0;padding:.5rem 0}
+legend{font-weight:700;padding-right:.5rem}
+fieldset label{display:flex;justify-content:space-between;align-items:center;margin:.4rem 0}
+fieldset input[type=number]{width:6rem}
+:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
