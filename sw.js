@@ -1,4 +1,4 @@
-const CACHE = 'metronomo-v2';
+const CACHE = 'metronomo-v3';
 const ARCHIVOS = ['./', 'index.html', 'style.css', 'app.js', 'afinador.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
