@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const limitar = (v, min, max) => Math.min(max, Math.max(min, Math.round(v) || min));
-const campos = ['bpm','tiempos','sub','acento','auto','paso','cada','meta'];
-let ctx, salida, timer, sonando = false, siguiente, pulso, compas, cola = [], taps = [];
+const campos = ['bpm','tiempos','sub','auto','paso','cada','meta'];
+let ctx, salida, timer, sonando = false, siguiente, pulso, compas, cola = [], taps = [], acentos = [0];
 
 function guardar() {
   const datos = {};
@@ -21,6 +21,19 @@ function ponerBpm(v) {
   const n = limitar(v, 30, 300);
   $('bpm').value = $('slider').value = n;
   guardar();
+}
+function pintarAcentos() {
+  $('acentos').replaceChildren(...Array.from({ length: +$('tiempos').value }, (_, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    b.setAttribute('aria-pressed', acentos.includes(i));
+    b.onclick = () => {
+      acentos = acentos.includes(i) ? acentos.filter(a => a !== i) : [...acentos, i];
+      b.setAttribute('aria-pressed', acentos.includes(i));
+      try { localStorage.setItem('acentos', JSON.stringify(acentos)); } catch {}
+    };
+    return b;
+  }));
 }
 function pintarPuntos() {
   $('puntos').innerHTML = '<i></i>'.repeat(+$('tiempos').value);
@@ -45,7 +58,7 @@ function programar() {
       const actual = +$('bpm').value, meta = limitar($('meta').value, 30, 300);
       if (actual < meta) ponerBpm(Math.min(meta, actual + limitar($('paso').value, 1, 20)));
     }
-    const fuerte = tick === 0 && tiempo === 0 && $('acento').checked;
+    const fuerte = tick === 0 && acentos.includes(tiempo);
     clic(siguiente, fuerte ? 1600 : tick === 0 ? 1100 : 750, tick === 0 ? 0.7 : 0.25);
     if (tick === 0) cola.push({ t: siguiente, tiempo });
     siguiente += 60 / limitar($('bpm').value, 30, 300) / sub;
@@ -89,6 +102,11 @@ function marcar() {
 }
 
 cargar();
+try {
+  const previos = JSON.parse(localStorage.getItem('acentos'));
+  if (Array.isArray(previos)) acentos = previos;
+} catch {}
+pintarAcentos();
 pintarPuntos();
 ponerBpm($('bpm').value);
 $('play').onclick = alternar;
@@ -97,7 +115,7 @@ $('slider').oninput = e => ponerBpm(e.target.value);
 $('bpm').onchange = e => ponerBpm(e.target.value);
 document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => ponerBpm(+$('bpm').value + +b.dataset.d));
 campos.slice(1).forEach(id => $(id).addEventListener('change', guardar));
-$('tiempos').addEventListener('change', () => { pintarPuntos(); pulso = 0; });
+$('tiempos').addEventListener('change', () => { pintarPuntos(); pintarAcentos(); pulso = 0; });
 document.addEventListener('visibilitychange', programar);
 document.addEventListener('keydown', e => {
   if (e.code !== 'Space' || e.target.matches('input, select, button')) return;
